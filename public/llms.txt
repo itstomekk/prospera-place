@@ -1,0 +1,34 @@
+# .Place
+
+> Community board for Próspera & Roatán — goods, services, jobs, events, and forum.
+
+.Place is a local community marketplace built for residents and visitors of Próspera, a special economic zone on Roatán, Honduras. Users post listings across six categories: Goods (buy/sell), Services, Jobs, Events, Announcements, and Forum discussions.
+
+## Pages
+- [Home](/): Browse all community notes across every category.
+- [About](/about): What .Place is, how it works, and the Bitcoin-friendly community behind it.
+- [Privacy](/privacy): How email addresses and account data are handled.
+- [Goods](/?category=goods): Physical items for sale or trade.
+- [Services](/?category=services): Freelancers, guides, contractors, and local services.
+- [Jobs](/?category=jobs): Full-time, part-time, and freelance opportunities.
+- [Events](/?category=events): Meetups, workshops, and community gatherings.
+- [Announcements](/?category=announcements): News, updates, lost & found, maintenance notices.
+- [Forum](/?category=forum): Open community discussion.
+
+## Key features
+- Free to post — each listing is reviewed before going live
+- Bitcoin-friendly — many listings accept BTC or sats
+- Listings include: title, description, tags, location, author, date, likes, and comments
+- Notes without activity for 30 days are automatically archived
+
+## Categories
+- Goods: physical items for sale or trade
+- Services: freelancers, guides, contractors, local services
+- Jobs: full-time, part-time, and freelance opportunities
+- Events: meetups, workshops, community gatherings
+- Announcements: news, updates, lost & found, maintenance notices
+- Forum: open community discussion
+
+## Contact
+Email: agora@thebitcoindistrict.com
+Built by: Bitcoin District Próspera — https://thebitcoindistrict.com

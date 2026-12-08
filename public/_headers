@@ -1,0 +1,8 @@
+https://prospera-place.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:hash.prospera-place.pages.dev/*
+  X-Robots-Tag: noindex
+
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
