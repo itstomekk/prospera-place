@@ -192,7 +192,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      await authApi.request(trimmedEmail);
+      const result = await authApi.request(trimmedEmail);
+      if (!result.emailSent) return { error: "Email sign-in is temporarily unavailable. Please try again later." };
     } catch (e) {
       return { error: errMsg(e) };
     }
@@ -226,7 +227,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error: "No email to verify" };
     }
     try {
-      await authApi.request(capturedEmail);
+      const result = await authApi.request(capturedEmail);
+      if (!result.emailSent) return { error: "Email sign-in is temporarily unavailable. Please try again later." };
       return { error: null };
     } catch (e) {
       return { error: errMsg(e) };
@@ -235,7 +237,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const requestLogin = useCallback(async (email: string): Promise<{ error: string | null }> => {
     try {
-      await authApi.request(email.trim().toLowerCase());
+      const result = await authApi.request(email.trim().toLowerCase());
+      if (!result.emailSent) return { error: "Email sign-in is temporarily unavailable. Please try again later." };
       return { error: null };
     } catch (e) {
       return { error: errMsg(e) };

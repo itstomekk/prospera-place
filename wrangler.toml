@@ -4,10 +4,9 @@ pages_build_output_dir = "dist"
 compatibility_date = "2026-10-01"
 
 # Plain vars live here: with a wrangler.toml, Pages drops dashboard plain-text vars on deploy (secrets survive).
-# Secrets (set with `wrangler pages secret put`): SESSION_SECRET, ADMIN_PASSWORD, RESEND_API_KEY.
+# Secrets (set with `wrangler pages secret put`): SESSION_SECRET, ADMIN_PASSWORD, RESEND_API_KEY, EMAIL_FROM.
 [vars]
 AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast" # admin bulk import parser (Workers AI)
-EMAIL_FROM = ".Place <login@prospera.place>" # used only once RESEND_API_KEY is set and the domain is verified in Resend
 
 [[d1_databases]]
 binding = "DB"
