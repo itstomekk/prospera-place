@@ -13,8 +13,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const body = await readJson<{ listing_id?: unknown; multiple?: unknown }>(request);
     const listingId = typeof body?.listing_id === 'string' ? body.listing_id : '';
     if (!UUID_RE.test(listingId)) return err(422, 'listing_id is required');
-    const exists = await env.DB.prepare('SELECT 1 FROM listings WHERE id = ?').bind(listingId).first();
-    if (!exists) return err(404, 'Listing not found');
+    const exists = await env.DB.prepare('SELECT status, user_id FROM listings WHERE id = ?')
+      .bind(listingId)
+      .first<{ status: string; user_id: string | null }>();
+    // Hidden (pending or rejected) listings take reactions only from their owner or an admin.
+    if (!exists || (exists.status !== 'approved' && !u.isAdmin && exists.user_id !== u.id)) return err(404, 'Listing not found');
     if (await rateLimited(env, `thumb:${u.id}`, 120, 3600_000)) return err(429, 'Slow down');
 
     if (body?.multiple === true && u.isAdmin) {

@@ -33,8 +33,11 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       const content = typeof body?.content === 'string' ? body.content.trim() : '';
       if (!UUID_RE.test(listingId)) return err(422, 'listing_id is required');
       if (!content || content.length > MAX_CONTENT) return err(422, `content must be 1-${MAX_CONTENT} characters`);
-      const exists = await env.DB.prepare('SELECT 1 FROM listings WHERE id = ?').bind(listingId).first();
-      if (!exists) return err(404, 'Listing not found');
+      const exists = await env.DB.prepare('SELECT status, user_id FROM listings WHERE id = ?')
+        .bind(listingId)
+        .first<{ status: string; user_id: string | null }>();
+      // Hidden (pending or rejected) listings take reactions only from their owner or an admin.
+      if (!exists || (exists.status !== 'approved' && !u.isAdmin && exists.user_id !== u.id)) return err(404, 'Listing not found');
       if (!u.isAdmin && (await rateLimited(env, `comment:${u.id}`, 30, 3600_000))) return err(429, 'Too many comments, try later');
       const custom = typeof body?.author === 'string' ? body.author.trim().slice(0, 100) : '';
       const author = u.isAdmin && custom ? custom : displayName(u);

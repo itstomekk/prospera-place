@@ -11,6 +11,8 @@ export interface Env {
   EMAIL_FROM?: string; // e.g. ".Place <login@prospera.place>"
   // Workers AI text model for /api/admin/parse-listings (plain var in wrangler.toml).
   AI_MODEL?: string;
+  // Shared key for /sudo-api/* (header x-sudo-key), used by the Agora automation (Pages secret).
+  SUDO_API_KEY?: string;
 }
 
 export type Ctx = EventContext<Env, string, unknown>;
@@ -128,22 +130,19 @@ export function displayName(u: SessionUser): string {
 }
 
 // ── Rate limiting (fixed window, stored in D1) ─────────────────────────────
+// One atomic upsert per call (SQLite evaluates every SET expression against the old row), so parallel
+// requests cannot all read the same count and slip past the limit.
 export async function rateLimited(env: Env, key: string, max: number, windowMs: number): Promise<boolean> {
-  const now = Date.now();
-  const row = await env.DB.prepare('SELECT window_start, count FROM rate_limits WHERE key = ?')
-    .bind(key)
-    .first<{ window_start: number; count: number }>();
-  if (!row || now - row.window_start > windowMs) {
-    await env.DB.prepare(
-      'INSERT INTO rate_limits (key, window_start, count) VALUES (?, ?, 1) ON CONFLICT(key) DO UPDATE SET window_start = excluded.window_start, count = 1',
-    )
-      .bind(key, now)
-      .run();
-    return false;
-  }
-  if (row.count >= max) return true;
-  await env.DB.prepare('UPDATE rate_limits SET count = count + 1 WHERE key = ?').bind(key).run();
-  return false;
+  const row = await env.DB.prepare(
+    `INSERT INTO rate_limits (key, window_start, count) VALUES (?1, ?2, 1)
+     ON CONFLICT(key) DO UPDATE SET
+       count = CASE WHEN ?2 - rate_limits.window_start > ?3 THEN 1 ELSE rate_limits.count + 1 END,
+       window_start = CASE WHEN ?2 - rate_limits.window_start > ?3 THEN ?2 ELSE rate_limits.window_start END
+     RETURNING count`,
+  )
+    .bind(key, Date.now(), windowMs)
+    .first<{ count: number }>();
+  return (row?.count ?? 0) > max;
 }
 
 export async function clientKey(request: Request, env: Env): Promise<string> {
@@ -158,6 +157,16 @@ const BOOL_FIELDS = new Set(['is_featured', 'accepts_btc', 'is_recurring', 'is_s
 const NUM_FIELDS = new Set(['base_price_usd', 'btc_usd_rate_at_last_update']);
 const INT_FIELDS = new Set(['price_sats', 'min_engagement_hours', 'salary_range_usd_min', 'salary_range_usd_max']);
 const DATE_FIELDS = new Set(['event_date', 'application_deadline']);
+// Rendered as <a href> on the page, so a `javascript:` or `data:` value would run script on click.
+const URL_FIELDS = new Set(['website', 'cta_link']);
+const URL_SCHEMES = new Set(['http', 'https', 'mailto', 'tel']);
+
+/** True when a link value is safe to put in href: no control characters and, if it has a scheme, an allowed one. */
+export function safeLink(s: string): boolean {
+  if (/[\u0000-\u001f\u007f\\]/.test(s)) return false;
+  const m = /^([a-z][a-z0-9+.-]*):/i.exec(s);
+  return !m || URL_SCHEMES.has(m[1].toLowerCase());
+}
 
 // Columns a client may write, with text length caps (same caps as the old sudo-api).
 export const LISTING_FIELDS: Record<string, number> = {
@@ -192,6 +201,7 @@ export function cleanListing(input: Record<string, unknown>): [Record<string, un
       const s = v.trim();
       if (s.length > LISTING_FIELDS[k]) return [out, `${k} is too long (max ${LISTING_FIELDS[k]})`];
       if (DATE_FIELDS.has(k) && !/^\d{4}-\d{2}-\d{2}$/.test(s)) return [out, `${k} must be YYYY-MM-DD`];
+      if (URL_FIELDS.has(k) && !safeLink(s)) return [out, `${k} must be an http(s), mailto or tel link`];
       out[k] = s;
     }
   }
@@ -227,4 +237,38 @@ export function updateStmt(env: Env, table: string, id: string, fields: Record<s
     ...cols.map((c) => fields[c] as unknown),
     id,
   );
+}
+
+// ── Uploads (D1 BLOB table; R2 is not enabled) ─────────────────────────────
+export const MAX_UPLOAD = 1.5 * 1024 * 1024; // D1 rows are capped at 2 MB
+export const UPLOAD_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
+};
+export const USER_UPLOAD_QUOTA = 10 * 1024 * 1024; // per non-admin user, all files together
+export const TOTAL_UPLOAD_CAP = 300 * 1024 * 1024; // whole table, keeps D1 well under its 500 MB limit
+
+/**
+ * Store one upload. The quota checks run inside the INSERT itself, so parallel uploads cannot all pass a
+ * stale check. `perUserQuota` null = no per-user quota (admins, the sudo key). Returns the public URL,
+ * or 'quota' / 'full' when a cap would be exceeded.
+ */
+export async function storeUpload(
+  env: Env, origin: string, userId: string, type: string, bytes: ArrayBuffer, perUserQuota: number | null,
+): Promise<string | 'quota' | 'full'> {
+  const id = uuid();
+  const size = bytes.byteLength;
+  const res = await env.DB.prepare(
+    `INSERT INTO uploads (id, user_id, content_type, size, bytes, created_at)
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6
+     WHERE (SELECT COALESCE(SUM(size), 0) FROM uploads) + ?4 <= ?7
+       AND (?8 IS NULL OR (SELECT COALESCE(SUM(size), 0) FROM uploads WHERE user_id = ?2) + ?4 <= ?8)`,
+  )
+    .bind(id, userId, type, size, bytes, nowIso(), TOTAL_UPLOAD_CAP, perUserQuota)
+    .run();
+  if (!res.meta.changes) {
+    if (perUserQuota === null) return 'full';
+    const total = await env.DB.prepare('SELECT COALESCE(SUM(size), 0) AS n FROM uploads').first<{ n: number }>();
+    return (total?.n ?? 0) + size > TOTAL_UPLOAD_CAP ? 'full' : 'quota';
+  }
+  return `${origin}/uploads/${id}.${UPLOAD_TYPES[type]}`;
 }

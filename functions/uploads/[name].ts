@@ -14,6 +14,8 @@ export const onRequestGet: PagesFunction<Env, 'name'> = async ({ params, env }) 
       'content-type': row.content_type,
       'cache-control': 'public, max-age=31536000, immutable',
       'x-content-type-options': 'nosniff',
+      // Opened directly, an upload gets no script, plugin or same-origin rights.
+      'content-security-policy': "default-src 'none'; img-src 'self'; sandbox",
     },
   });
 };
