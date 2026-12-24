@@ -2,6 +2,27 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { VitePWA } from "vite-plugin-pwa";
+import { readFileSync, writeFileSync, existsSync } from "fs";
+import type { Plugin } from "vite";
+import { readSiteUrl } from "./scripts/site-url";
+
+// Public address from wrangler.toml (the one place it is set). `%SITE_URL%` in index.html and in the
+// public text files below is replaced with it; app code imports SITE_URL from src/lib/site.ts.
+const SITE_URL = readSiteUrl();
+const SITE_URL_FILES = ["robots.txt", "llms.txt"];
+
+function siteUrl(): Plugin {
+  return {
+    name: "site-url",
+    transformIndexHtml: { order: "pre", handler: (html) => html.replaceAll("%SITE_URL%", SITE_URL) },
+    writeBundle(opts) {
+      for (const f of SITE_URL_FILES) {
+        const p = path.resolve(opts.dir || "dist", f);
+        if (existsSync(p)) writeFileSync(p, readFileSync(p, "utf8").replaceAll("%SITE_URL%", SITE_URL));
+      }
+    },
+  };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(() => ({
@@ -9,7 +30,11 @@ export default defineConfig(() => ({
     host: "::",
     port: 8080,
   },
+  define: {
+    __SITE_URL__: JSON.stringify(SITE_URL),
+  },
   plugins: [
+    siteUrl(),
     react(),
     VitePWA({
       registerType: "autoUpdate",

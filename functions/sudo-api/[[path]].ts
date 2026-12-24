@@ -2,7 +2,7 @@
  * /sudo-api/* — port of the old `sudo-api` Supabase edge function, for the Agora automation.
  * Drop-in: same paths, bodies, answers and auth header. Only the base URL and the key change:
  *   old base  https://cwhrvvqpkmqcdkpyqktv.supabase.co/functions/v1/sudo-api
- *   new base  https://prospera-place.pages.dev/sudo-api   (https://prospera.place/sudo-api after cutover)
+ *   new base  <SITE_URL>/sudo-api, now https://prospera-place.pages.dev/sudo-api
  *
  * Auth: header `x-sudo-key: <SUDO_API_KEY>` (Pages secret) on every route. Two deliberate differences:
  *   - /like no longer accepts the old `?key=` URL parameter (its value was public in the old source).

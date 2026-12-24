@@ -28,4 +28,4 @@ User-agent: cohere-training-data-crawler
 Disallow: /
 # ai-doors:end
 
-Sitemap: https://prospera.place/sitemap.xml
+Sitemap: %SITE_URL%/sitemap.xml

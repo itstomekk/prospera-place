@@ -27,6 +27,7 @@ import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useQueryClient } from "@tanstack/react-query";
 import { useListingCounts } from "@/hooks/useListingCounts";
 import { SEOHead } from "@/components/SEOHead";
+import { SITE_URL } from "@/lib/site";
 
 /** Build a JSON-LD object for a listing based on its category. */
 function buildListingJsonLd(listing: Listing, url: string, image?: string): Record<string, unknown> {
@@ -194,8 +195,8 @@ export function ListingModal({ listing, allListings, onClose, onNavigate, onTagC
     if (e.target === e.currentTarget) onClose();
   }, [onClose]);
 
-  // Canonical always points at the public domain, never the preview origin.
-  const listingUrl = `https://prospera.place/listing/${listing.id}`;
+  // Canonical and share link use the site's public address (SITE_URL in wrangler.toml), never a preview origin.
+  const listingUrl = `${SITE_URL}/listing/${listing.id}`;
   // Plain-text description: strip markdown syntax, collapse whitespace, ~155 chars.
   const rawText = listing.longDescription || listing.shortDescription || "";
   const listingDescription = rawText

@@ -4,8 +4,12 @@ pages_build_output_dir = "dist"
 compatibility_date = "2026-10-01"
 
 # Plain vars live here: with a wrangler.toml, Pages drops dashboard plain-text vars on deploy (secrets survive).
-# Secrets (set with `wrangler pages secret put`): SESSION_SECRET, ADMIN_PASSWORD, RESEND_API_KEY, EMAIL_FROM.
+# Secrets (set with `wrangler pages secret put`): SESSION_SECRET, ADMIN_PASSWORD, SUDO_API_KEY, RESEND_API_KEY, EMAIL_FROM.
 [vars]
+# Public address of the site, used for canonical links, og tags, JSON-LD, sitemap, robots.txt, QR codes, share links
+# and MCP answers (Functions read env.SITE_URL, the build reads it via scripts/site-url.ts). prospera.place is not
+# renewed for now (Tomek, 2026-12-24); to go back to it, set this to "https://prospera.place" and push.
+SITE_URL = "https://prospera-place.pages.dev"
 AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast" # admin bulk import parser (Workers AI)
 
 [[d1_databases]]

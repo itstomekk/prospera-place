@@ -7,7 +7,9 @@
  */
 import { type Env, UUID_RE, listingOut } from '../server/lib';
 
-const SITE_URL = 'https://prospera.place';
+// Listing links use SITE_URL from wrangler.toml (the one place the public address is set).
+const siteUrl = (env: Env) => (env.SITE_URL || '').replace(/\/+$/, '');
+
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const CATEGORIES = ['goods', 'services', 'events', 'jobs', 'announcements', 'forum'];
 const CORS = {
@@ -89,7 +91,7 @@ async function searchListings(env: Env, a: Record<string, any>) {
   const items = results.map((r) => {
     const o = listingOut(r);
     for (const k of Object.keys(o)) if (!(k in r)) delete o[k];
-    return { ...o, url: `${SITE_URL}/listing/${r.id}` };
+    return { ...o, url: `${siteUrl(env)}/listing/${r.id}` };
   });
   return { ...text(JSON.stringify(items, null, 2)), structuredContent: { count: items.length, items } };
 }
@@ -99,7 +101,7 @@ async function getListing(env: Env, a: Record<string, any>) {
   if (!UUID_RE.test(a.id)) return text('Listing not found.', true);
   const row = await env.DB.prepare("SELECT * FROM listings WHERE id = ? AND status = 'approved'").bind(a.id.toLowerCase()).first();
   if (!row) return text('Listing not found.', true);
-  const listing = { ...listingOut(row), url: `${SITE_URL}/listing/${row.id}` };
+  const listing = { ...listingOut(row), url: `${siteUrl(env)}/listing/${row.id}` };
   return { ...text(JSON.stringify(listing, null, 2)), structuredContent: { listing } };
 }
 
@@ -112,7 +114,7 @@ async function dispatch(env: Env, m: Rpc): Promise<unknown> {
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'prospera-place-mcp', title: '.Place, Próspera Marketplace', version: '0.2.0' },
         instructions:
-          'Read-only tools for the .Place community marketplace (prospera.place). Use `search_listings` to find goods, services, events, jobs, announcements, and forum posts; use `get_listing` to fetch full details for one listing by UUID.',
+          'Read-only tools for the .Place community marketplace in Próspera, Roatán. Use `search_listings` to find goods, services, events, jobs, announcements, and forum posts; use `get_listing` to fetch full details for one listing by UUID.',
       };
     }
     case 'ping':

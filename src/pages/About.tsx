@@ -3,6 +3,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ArrowLeft } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
+import { SITE_URL } from "@/lib/site";
 
 const About = () => {
   return (
@@ -10,7 +11,7 @@ const About = () => {
       <SEOHead 
         title="About"
         description=".Place is a community marketplace for Próspera and Roatán — buy, sell, hire, attend events, and connect with neighbors."
-        canonical="https://prospera.place/about"
+        canonical={`${SITE_URL}/about`}
       />
       <div className="min-h-screen flex flex-col bg-gradient-to-br from-red-50/30 via-orange-50/20 via-yellow-50/20 via-cyan-50/20 via-blue-50/20 to-purple-50/30">
         <Header />

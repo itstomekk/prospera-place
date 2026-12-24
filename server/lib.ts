@@ -8,7 +8,9 @@ export interface Env {
   ADMIN_PASSWORD?: string;
   // Optional email sending through the Resend HTTP API. Absent key = skip and log.
   RESEND_API_KEY?: string;
-  EMAIL_FROM?: string; // e.g. ".Place <login@prospera.place>"
+  EMAIL_FROM?: string; // e.g. ".Place <login@your-verified-domain>"
+  // Public address of the site (plain var in wrangler.toml, the one place it is set).
+  SITE_URL?: string;
   // Workers AI text model for /api/admin/parse-listings (plain var in wrangler.toml).
   AI_MODEL?: string;
   // Shared key for /sudo-api/* (header x-sudo-key), used by the Agora automation (Pages secret).

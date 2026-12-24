@@ -5,9 +5,11 @@
 
 import { writeFileSync } from "fs";
 import { resolve } from "path";
+import { readSiteUrl } from "./site-url";
 
-const BASE_URL = "https://prospera.place";
-const SITEMAP_API = process.env.SITEMAP_API || "https://prospera-place.pages.dev/api/listings?select=sitemap";
+// Public address from SITE_URL in wrangler.toml (the one place it is set).
+const BASE_URL = readSiteUrl();
+const SITEMAP_API = process.env.SITEMAP_API || `${BASE_URL}/api/listings?select=sitemap`;
 
 interface SitemapEntry {
   path: string;

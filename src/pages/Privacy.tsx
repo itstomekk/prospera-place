@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ArrowLeft } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
+import { SITE_URL } from "@/lib/site";
 
 const Privacy = () => {
   return (
@@ -15,7 +16,7 @@ const Privacy = () => {
       <SEOHead
         title="Privacy"
         description="How .Place handles your email, listings, and comments. A short, plain-language privacy policy for the Próspera & Roatán community board."
-        canonical="https://prospera.place/privacy"
+        canonical={`${SITE_URL}/privacy`}
       />
       <div className="min-h-screen flex flex-col bg-gradient-to-br from-red-50/30 via-orange-50/20 via-yellow-50/20 via-cyan-50/20 via-blue-50/20 to-purple-50/30">
         <Header />

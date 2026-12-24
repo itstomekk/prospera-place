@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, User, Mail, Shield } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 import { QuickPostModal } from "@/components/marketplace/QuickPostModal";
+import { SITE_URL } from "@/lib/site";
 
 const Profile = () => {
   const { user, profile, isAdmin, updateUsername, capturedEmail, session } = useAuth();
@@ -53,7 +54,7 @@ const Profile = () => {
       <SEOHead
         title="Profile"
         description="Manage your .Place account — update your username and view profile settings for the Próspera community marketplace."
-        canonical="https://prospera.place/profile"
+        canonical={`${SITE_URL}/profile`}
         noindex
       />
       <div className="min-h-screen flex flex-col bg-background">

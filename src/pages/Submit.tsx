@@ -25,6 +25,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { useAuth } from "@/contexts/AuthContext";
 import { AuthBanner } from "@/components/auth/AuthBanner";
 import { listingsApi } from "@/lib/api";
+import { SITE_URL } from "@/lib/site";
 
 // ── Dynamic label helpers ──────────────────────────────────────
 
@@ -132,7 +133,7 @@ const Submit = () => {
   if (!isLoading && !isVerified) {
     return (
       <>
-        <SEOHead title="Share a Note" description="Submit a free note to the .Place community marketplace for Próspera and Roatán — share goods, services, jobs, events, or announcements." canonical="https://prospera.place/submit" />
+        <SEOHead title="Share a Note" description="Submit a free note to the .Place community marketplace for Próspera and Roatán — share goods, services, jobs, events, or announcements." canonical={`${SITE_URL}/submit`} />
         <div className="min-h-screen flex flex-col bg-accent/30 pb-20">
           <Header />
           <main className="container mx-auto px-4 py-16 flex-1">
@@ -427,7 +428,7 @@ const Submit = () => {
 
   return (
     <>
-      <SEOHead title="Share a Note" description="Submit a free note to the .Place community marketplace for Próspera and Roatán — share goods, services, jobs, events, or announcements." canonical="https://prospera.place/submit" />
+      <SEOHead title="Share a Note" description="Submit a free note to the .Place community marketplace for Próspera and Roatán — share goods, services, jobs, events, or announcements." canonical={`${SITE_URL}/submit`} />
       <div className={`min-h-screen flex flex-col transition-colors duration-300 ${bgTheme}`}>
         <Header activeCategory={formData.category || undefined} />
         <main className="container mx-auto px-4 py-8 flex-1">

@@ -14,6 +14,7 @@ import { useLatestListings } from "@/hooks/useLatestListings";
 import { getCategoryPageBg, CATEGORIES } from "@/config/categories";
 import { ListingCategory } from "@/types/listing";
 import { useListingCounts } from "@/hooks/useListingCounts";
+import { SITE_URL } from "@/lib/site";
 
 const PAGE_SIZE = 6;
 const ROTATE_INTERVAL = 10_000; // ms per page of cards
@@ -59,7 +60,7 @@ export default function TVMulti() {
       <SEOHead
         title="Digital Signage Wall"
         description="Live wall of the newest community notes on .Place — goods, services, events, jobs and discussions from Próspera and Roatán."
-        canonical="https://prospera.place/tvmulti"
+        canonical={`${SITE_URL}/tvmulti`}
       />
       <div className="h-screen w-screen flex flex-col overflow-hidden bg-grain" style={{ backgroundColor: bgColor }}>
         <div className="px-[15px] py-3 shrink-0">

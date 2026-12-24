@@ -27,6 +27,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { hasNewActivity, markListingAsSeen } from "@/hooks/useNewActivity";
 import { useAuth } from "@/contexts/AuthContext";
 import { AuthBanner } from "@/components/auth/AuthBanner";
+import { SITE_URL } from "@/lib/site";
 
 const UNLOCKED_CARDS_COUNT = 3;
 
@@ -340,7 +341,7 @@ const Index = () => {
       <SEOHead 
         title=".Place — Goods, Services, Jobs & Forum in Próspera"
         description="Discover goods, services, events, jobs, and announcements in Próspera and Roatán. A Bitcoin-friendly community marketplace."
-        canonical="https://prospera.place/"
+        canonical={`${SITE_URL}/`}
         rawTitle
       />
       {/* A /listing/:id that doesn't exist must not be indexed */}

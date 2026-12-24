@@ -23,11 +23,11 @@
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": ".Place",
-      "url": "https://prospera.place/",
+      "url": "%SITE_URL%/",
       "description": "Community marketplace for Próspera and Roatán. Find goods, services, jobs, events and discussions.",
       "potentialAction": {
         "@type": "SearchAction",
-        "target": "https://prospera.place/?search={search_term_string}",
+        "target": "%SITE_URL%/?search={search_term_string}",
         "query-input": "required name=search_term_string"
       }
     }
@@ -37,7 +37,7 @@
       "@context": "https://schema.org",
       "@type": "Organization",
       "name": ".Place",
-      "url": "https://prospera.place",
+      "url": "%SITE_URL%",
       "description": "Community marketplace for Próspera and Roatán. Find goods, services, jobs, events and discussions.",
       "email": "agora@thebitcoindistrict.com",
       "location": {
@@ -63,14 +63,14 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content=".Place" />
-    <meta property="og:image" content="https://prospera.place/og-image.png?v=1">
+    <meta property="og:image" content="%SITE_URL%/og-image.png?v=1">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://prospera.place/og-image.png?v=1">
+    <meta name="twitter:image" content="%SITE_URL%/og-image.png?v=1">
     
     
     <meta property="og:title" content=".Place — Goods, Services, Jobs & Forum in Próspera">
@@ -105,7 +105,7 @@
         automatically archived. Built by Bitcoin District Próspera.
       </p>
       <p>Contact: agora@thebitcoindistrict.com</p>
-      <p><a href="https://prospera.place/about">About</a> · <a href="https://prospera.place/privacy">Privacy</a> · <a href="https://prospera.place/llms.txt">llms.txt</a></p>
+      <p><a href="%SITE_URL%/about">About</a> · <a href="%SITE_URL%/privacy">Privacy</a> · <a href="%SITE_URL%/llms.txt">llms.txt</a></p>
     </div>
 
     <noscript>

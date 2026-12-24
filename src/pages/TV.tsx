@@ -20,9 +20,9 @@ import { Badge } from "@/components/ui/badge";
 import { Markdown } from "@/components/Markdown";
 import { SEOHead } from "@/components/SEOHead";
 import { useLatestListings } from "@/hooks/useLatestListings";
+import { SITE_URL } from "@/lib/site";
 
 const ROTATE_INTERVAL = 15_000; // ms per listing
-const SITE_URL = "https://prospera.place";
 const QR_SRC = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(SITE_URL)}`;
 
 /** Aggregate engagement counts (thumbs + comments per listing) — non-blocking */
@@ -79,7 +79,7 @@ export default function TV() {
     <SEOHead
       title="Digital Signage"
       description="Live digital signage view of the newest community notes on .Place — goods, services, events, and discussions from Próspera and Roatán."
-      canonical="https://prospera.place/tv"
+      canonical={`${SITE_URL}/tv`}
     />
   );
 
@@ -216,7 +216,7 @@ export default function TV() {
                   <span className="text-base text-muted-foreground">pinned</span>
                 </div>
                 <div className="flex items-start gap-4">
-                  <img src={QR_SRC} alt="QR code to open prospera.place" className="h-28 w-28 shrink-0" />
+                  <img src={QR_SRC} alt="QR code to open .Place" className="h-28 w-28 shrink-0" />
                   <p className="text-xl text-foreground leading-snug">
                     Test Prospera.place! Place your note and give feedback
                   </p>
