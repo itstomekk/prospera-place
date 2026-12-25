@@ -1,8 +1,8 @@
 # .Place
 
 The community marketplace and forum for Próspera and Roatán: goods, services, events, jobs and
-announcements, with prices in sats. Live at https://prospera.place (after cutover; until then the new
-build runs at https://prospera-place.pages.dev).
+announcements, with prices in sats. Runs at https://prospera-place.pages.dev. The prospera.place domain is not
+renewed for now; the address lives in one line, `SITE_URL` in `wrangler.toml` (see HANDOFF.md).
 
 ## What people can do
 
@@ -23,7 +23,7 @@ Technical notes, setup and operations are in [HANDOFF.md](HANDOFF.md). Other sit
 
 ## API for scripts and other sites
 
-Base URL: `https://prospera-place.pages.dev` (later `https://prospera.place`).
+Base URL: `https://prospera-place.pages.dev` (the `SITE_URL` in `wrangler.toml`).
 
 ### Listings API (public, read-only, CORS `*`)
 

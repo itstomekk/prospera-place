@@ -2,7 +2,9 @@
 
 Each consumer below still talks to the old Lovable/Supabase backend of .Place. The new API on Cloudflare Pages answers
 the same questions. Change each consumer only after the new API is checked, and before the old Supabase project is
-switched off. Base URL: `https://prospera-place.pages.dev` now, `https://prospera.place` after the domain moves.
+switched off. Base URL: `https://prospera-place.pages.dev`. The prospera.place domain is not renewed for now
+(Tomek, 2026-12-24), so every address below is the pages.dev one. If the domain comes back, replace the base URL in
+each consumer at the same time as `SITE_URL` in this repo's `wrangler.toml`.
 No values of secrets are in this file.
 
 ## 1. Agora job (posts listings, comments, likes and images)
@@ -64,16 +66,18 @@ the `x-total-count` response header. Full list: README, "Listings API".
 
 ## 2. Prospera.events (Place events on its calendar)
 
-File: `prospera-events/wrangler.toml`, `PLACE_LISTINGS_URL`. Switched on 2026-12-24 to
-`https://prospera-place.pages.dev/api/listings` (it calls `<url>?category=events`). At cutover change it to
-`https://prospera.place/api/listings` and push. The old `PLACE_SUPABASE_KEY` secret is then unused.
+File: `prospera-events/wrangler.toml`, `PLACE_URL = "https://prospera-place.pages.dev"`. Since 2026-12-24 Prospera.events
+reads `<PLACE_URL>/api/listings?category=events` (the new API, no key) and links Place listings to
+`<PLACE_URL>/?listing=<id>`. The old `PLACE_SUPABASE_KEY` secret is unused (only read if `PLACE_LISTINGS_URL` is set
+back to the old supabase.co URL).
 
 ## 3. bitcoinroatan.info "Next Bitcoin Event" box
 
 File: `bitcoin-roatan-info/src/components/BitcoinEventsBox.tsx`. Pull request on branch `place-api-events` switches it to
 `/api/listings?category=events&q=bitcoin&from=<today>&order=event_date.asc&limit=20`, which applies the same filters
-the old PostgREST query did. Merge it when Tomek approves; at cutover change the base URL constant to
-`https://prospera.place`.
+the old PostgREST query did, and points the box's fallback link and the home page .Place tile at
+`https://prospera-place.pages.dev`. Base URL constant: `PLACE_API`. Merge it when Tomek approves:
+https://github.com/itstomekk/bitcoin-roatan/pull/5
 
 ## 4. MCP clients (AI agents)
 
